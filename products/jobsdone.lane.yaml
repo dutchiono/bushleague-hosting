@@ -1,0 +1,43 @@
+# Jobs Done design-preview lane (PROPOSED / NOT PROVISIONED)
+# This manifest defines a product-specific isolated preview zone; it does not
+# configure DNS, TLS, nginx, deploy keys, users, or customer production hosting.
+product: jobsdone
+display_name: "Jobs Done client website previews"
+template_repo: dutchiono/jobsdone-web
+
+url_pattern: "https://{lane}.jobsdone.bushleague.xyz"
+dns: "not yet verified; do not advertise as live"
+
+deploy:
+  user: jobsdone-preview
+  path: "/var/www/jobsdone-previews/lanes/{lane}"
+  branch: main
+  mode: "preview-only"
+
+convex:
+  required: false
+
+backend_port: null
+
+forbidden:
+  urls:
+    - https://jobsdone.team
+    - https://miono.live
+  deploy_paths:
+    - /var/www/jobsdone
+    - /var/www/jobsdone/dist
+  environment:
+    - "production .env files"
+    - "customer credentials and payment secrets"
+    - "production CRM databases"
+
+lane_defaults:
+  payments: off
+  telegram: off
+  customer_data: none
+  agents: off
+
+provisioning:
+  status: "blocked until DNS/TLS and isolated deploy user/credentials are verified"
+  requires_approval: true
+  rollback: "revoke lane-only credentials, remove lane mapping and directory after backup"
