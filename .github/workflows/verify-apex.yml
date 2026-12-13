@@ -1,0 +1,28 @@
+name: Verify Bushleague apex source
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/**'
+      - 'scripts/validate-apex.py'
+      - '.github/workflows/verify-apex.yml'
+      - '.github/workflows/deploy-apex.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'public/**'
+      - 'scripts/validate-apex.py'
+      - '.github/workflows/verify-apex.yml'
+      - '.github/workflows/deploy-apex.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Validate static source and publish guard offline
+        run: python3 -B scripts/validate-apex.py public .github/workflows/deploy-apex.yml

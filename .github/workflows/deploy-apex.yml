@@ -1,13 +1,29 @@
 name: Deploy bushleague.xyz
 
 on:
-  push:
-    branches: [main]
-    paths: ['public/**']
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish to bushleague.xyz after validation (default: validate only)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
 
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - run: python3 -B scripts/validate-apex.py public .github/workflows/deploy-apex.yml
+
   deploy:
+    needs: validate
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish == true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
